@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flood Rescue AI</title><style>
+body{margin:0;font:16px/1.6 "Segoe UI",system-ui,sans-serif;color:#f3ecff;background:radial-gradient(900px 500px at 10% 0,#4c1d95,transparent 65%),radial-gradient(700px 500px at 100% 15%,#86198f66,transparent 60%),#0d0618;min-height:100vh}
+nav{position:sticky;top:0;z-index:3;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:12px;background:#0d0618dd}
+button,select{font:inherit;color:#fff;background:#ffffff0f;border:1px solid #c4a0ff40;border-radius:99px;padding:7px 16px;cursor:pointer}option{color:#000}
+button:hover,button.on{background:linear-gradient(135deg,#7c3aed,#c026d3)}
+main{max-width:1100px;margin:auto;padding:24px}section{display:none}section.on{display:block}
+h1{font-size:clamp(42px,8vw,82px);line-height:1.05;margin:40px 0 8px}h2{font-size:30px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
+.c{background:#ffffff0e;border:1px solid #c4a0ff30;border-radius:20px;padding:18px}.c h3{margin:0;color:#e9d5ff}
+svg{width:100%;max-height:540px;background:#170b2b;border-radius:20px}line{cursor:pointer}text{font-size:11px;fill:#e9d5ff}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #c4a0ff30;text-align:left}
+img{width:100%;background:#fff;border-radius:12px;cursor:zoom-in}dialog{width:92vw;border:0;border-radius:14px;padding:8px}
+.f{opacity:.4}.f.on{opacity:1;background:#7c3aed}
+pre,textarea{font:13px/1.5 Consolas,monospace;white-space:pre-wrap}textarea{width:100%;box-sizing:border-box;background:#170b2b;color:#e9d5ff;border:0;margin-top:8px}details{margin:10px 0}summary{cursor:pointer;font-weight:700}</style></head><body><nav></nav><main>
+<section data-t="Home"><h1>Flood Rescue AI</h1><p>Search-based emergency route planning with a rule-based risk advisor</p>
+<div class="g"><div class="c"><h3>The problem</h3><p>When a city floods, the shortest road may be under water or dangerous. A rescue vehicle must reach a shelter safely and change its route when a new road floods.</p></div>
+<div class="c"><h3>Our solution</h3><p>IF-THEN rules judge every road as normal, caution, high risk or blocked. Search algorithms then find the route and re-plan instantly.</p></div></div>
+<p><button class="on" onclick="nav.children[2].click()">Start a rescue</button></p>
+<p>Aimen Yousaf (2501111), Sana Naz (2501045), Abeer Haq (2501009)<br>BS-AI Section B, Air University Islamabad. Submitted to Sir Farhan.</p></section>
+<section data-t="Formulation"><h2>Problem formulation</h2><p>Tap a card to reveal it.</p><div class="g" id="pf"></div><p>The city is a graph: 16 junctions, 28 roads, 3 shelters.</p></section>
+<section data-t="Live rescue"><h2>Run a rescue</h2><p><span id="ab"></span> to <select id="go"><option>Shelter_B</option><option>Shelter_A</option><option>Shelter_C</option></select> Rain <input id="rain" type="range" min="0" max="200" value="120"> <b id="rv"></b> mm</p>
+<p><button id="run">▶ Watch the search</button> <button id="fl">Initial flood</button> <button id="nf">New flood</button> <button id="dry">Dry city</button></p>
+<div class="c"><h3 id="al"></h3><span id="idea"></span><p id="out"></p></div><p>Click a road to block or reopen it. Pink circles show visited junctions.</p><svg id="map" viewBox="0 0 760 600"></svg><table id="cmp"></table><h2>How we applied it</h2><div class="g">
+<div class="c"><h3>1. Read the flood</h3>Each road gets four facts: water above 0.5 m, near a flooded area, low-lying, and rain above 100 mm.</div>
+<div class="c"><h3>2. Apply rules</h3>forward_chain() repeats R1 to R3 until nothing new is learned.</div>
+<div class="c"><h3>3. Build the graph</h3>build_graph() drops blocked roads. Cost = length × 1, 2 or 3.</div>
+<div class="c"><h3>4. Search and re-plan</h3>All four algorithms search from Rescue_Base. A new flood rebuilds the graph and they search again.</div></div>
+<details class="c"><summary>BFS</summary>A deque takes the oldest path first, so it checks all 1-road paths, then 2-road paths. It picks Base, J3, J7, J10, Shelter_B: only 4 roads, but J7-J10 is high risk, so cost is 15.05.</details>
+<details class="c"><summary>DFS</summary>A list used as a stack takes the newest path first and follows one branch deeply. It wanders through J11 and J12, giving cost 19.67.</details>
+<details class="c"><summary>UCS</summary>heapq always pops the smallest cost so far, g(n). It takes 5 roads through J6 and J9, avoiding the risk: cost 11.94, 14 nodes expanded.</details>
+<details class="c"><summary>A*</summary>heapq pops the smallest g(n) + h(n), where h(n) is the haversine distance to the shelter. h never overestimates, so the cost is still 11.94, with 9 nodes expanded.</details>
+</section>
+<section data-t="Rules"><h2>Rule advisor</h2><p>Switch facts on and off and watch which rule fires.</p><p id="sw"></p><div class="g" id="rl"></div><div class="c" id="bc"></div></section>
+<section data-t="Graphs"><h2>Graphs from our report</h2><p>Click a graph to enlarge it.</p><div class="g" id="gal"></div></section>
+<section data-t="Code"><h2>Run our Python code</h2><p>This is real Python running in your browser (needs internet). Edit anything, then run. The Live rescue animation is a JavaScript copy of the same logic.</p>
+<p><button class="on" id="py_run">▶ Run Python</button></p><pre class="c" id="term">Output appears here.</pre><div id="code"></div></section>
+<section data-t="Results"><h2>Results</h2><div class="c" style="overflow-x:auto"><table id="py"></table></div><h2>Test cases</h2><div class="g" id="ts"></div><p>Educational simulation with fictional data, not a certified emergency system.</p></section>
+</main><dialog onclick="this.close()"><img id="big"></dialog><script>
+const D=__DATA__,P=D.P,R=D.R,$=i=>document.getElementById(i),K=['BFS','DFS','UCS','A*'];let bl=new Set(D.bl),nr=new Set(D.nr);
+const hv=(a,b)=>{const r=Math.PI/180,[x,y]=P[a],[u,v]=P[b];return 12742*Math.asin(Math.sqrt(Math.sin((u-x)*r/2)**2+Math.cos(x*r)*Math.cos(u*r)*Math.sin((v-y)*r/2)**2))};
+const mult=i=>nr.has(i)?3:D.low.includes(i)&&+$('rain').value>100?2:1;
+function search(k,s,g){const A={};for(const n in P)A[n]=[];R.forEach(([a,b],i)=>{if(bl.has(i))return;const c=D.L[i]*mult(i);A[a].push([b,c]);A[b].push([a,c])});
+let q=[{c:0,f:0,p:[s]}],seen=new Set(k=='BFS'?[s]:[]),n=0,o=[];while(q.length){if(k=='UCS'||k=='A*')q.sort((a,b)=>a.f-b.f||a.c-b.c||(a.p.at(-1)<b.p.at(-1)?-1:1));
+const x=k=='DFS'?q.pop():q.shift(),u=x.p.at(-1);if(k!='BFS'){if(seen.has(u))continue;seen.add(u)}n++;o.push(u);if(u==g)return[x.p,+x.c.toFixed(3),n,o];
+for(const[v,w]of A[u]){if(seen.has(v))continue;if(k=='BFS')seen.add(v);q.push({c:x.c+w,f:x.c+w+(k=='A*'?hv(v,g):0),p:[...x.p,v]})}}return[null,null,n,o]}
+const xy=n=>[40+(P[n][1]-73)/.065*670,550-(P[n][0]-33.64)/.06*500];
+const row=(a,t='td')=>'<tr>'+a.map(v=>`<${t}>${v}</${t}>`).join('')+'</tr>';
+const nav=document.querySelector('nav');let al='A*',timer,seenNow=[];
+const IDEA={BFS:'Queue. Explores level by level and finds the fewest roads, ignoring cost.',DFS:'Stack. Goes deep first, with no promise of a cheap route.',UCS:'Priority queue on g(n). Always finds the cheapest route.','A*':'Priority queue on g(n) + h(n). Cheapest route, guided toward the goal.'};
+function draw(step){clearInterval(timer);$('rv').textContent=$('rain').value;const g=$('go').value,[p,c,n,order]=search(al,'Rescue_Base',g);
+$('al').textContent=al;$('idea').textContent=IDEA[al];[...$('ab').children].forEach(b=>b.classList.toggle('on',b.textContent==al));
+const paint=(k,done)=>{const ln=(a,b,col,w,x='')=>{const[q,r]=xy(a),[u,v]=xy(b);return`<line x1="${q}" y1="${r}" x2="${u}" y2="${v}" stroke="${col}" stroke-width="${w}" ${x}/>`};
+let s=done&&p?p.slice(1).map((b,i)=>ln(p[i],b,'#c084fc',15)).join(''):'';
+R.forEach(([a,b],i)=>s+=ln(a,b,bl.has(i)?'#fff':['','#6b5b95','#fbbf24','#fb7185'][mult(i)],5,`data-i="${i}" ${bl.has(i)?'stroke-dasharray="4 9"':''}`));
+for(const m in P){const[x,y]=xy(m),v=order.slice(0,k).includes(m);s+=`<circle cx="${x}" cy="${y}" r="${v?14:9}" fill="${v?'#ec4899':m[0]=='S'?'#34d399':m[0]=='R'?'#60a5fa':'#a78bfa'}"/><text x="${x-10}" y="${y-18}">${m}</text>`}$('map').innerHTML=s;
+$('out').textContent=!done?`Searching: ${k} of ${n}`:p?`${p.join(' → ')} | cost ${c} | ${n} nodes expanded`:'No safe route available.'};
+if(step===true){let k=0;timer=setInterval(()=>{k++;paint(k,k>=n);if(k>=n)clearInterval(timer)},350)}else paint(0,true);
+$('cmp').innerHTML=row(['Algorithm','Cost','Expanded'],'th')+K.map(k=>{const r=search(k,'Rescue_Base',g);return row([k,r[1]??'no route',r[2]])}).join('')}
+K.forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{al=k;draw(true)};$('ab').append(b)});
+const set=(b,n,r)=>{bl=new Set(b);nr=new Set(n);$('rain').value=r;draw()};
+$('run').onclick=()=>draw(true);$('fl').onclick=()=>set(D.bl,D.nr,120);$('nf').onclick=()=>set([...D.bl,22],D.nr,120);$('dry').onclick=()=>set([],[],0);
+$('go').onchange=$('rain').oninput=()=>draw();
+$('map').onclick=e=>{const i=e.target.dataset.i;if(i!=null){bl.has(+i)?bl.delete(+i):bl.add(+i);draw()}};
+const F={'Water above 0.5 m':0,'Near flooded area':0,'Low-lying':1,'Rain above 100 mm':1};
+function chain(){const[w,m,l,h]=Object.values(F),hi=!w&&m,ca=!w&&!hi&&l&&h;
+$('rl').innerHTML=[['R1: Blocked',w],['R2: High risk ×3',hi],['R3: Caution ×2',ca],['Normal ×1',!w&&!hi&&!ca]].map(([t,o])=>`<div class="c f ${o?'on':''}"><h3>${t}</h3></div>`).join('');
+const t=v=>v?'✅':'❌';$('bc').innerHTML=`<h3>Backward chaining: prove “caution”</h3>${t(l)} low-lying<br>${t(h)} heavy rain<br>${t(!w)} not blocked<br>${t(!hi)} not high risk<br><b>Goal ${ca?'proven':'not proven'}</b>`}
+Object.keys(F).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className=F[k]?'on':'';b.onclick=()=>{F[k]^=1;b.classList.toggle('on');chain()};$('sw').append(b,' ')});
+[['State','Junction where the vehicle is'],['Initial state','Rescue_Base'],['Actions','Drive along an open road'],['Goal test','Reached the chosen shelter'],['Path cost','Length × risk multiplier'],['Heuristic','Straight-line distance to goal']].forEach(([a,b])=>{const d=document.createElement('button');d.className='c';d.innerHTML=`<h3>${a}</h3>`;d.onclick=()=>d.innerHTML=`<h3>${a}</h3>${b}`;$('pf').append(d)});
+['Algorithm comparison','Cost and nodes per shelter','Initial flood network','Re-planned after new flood','Forward chaining','Backward chaining proof tree','Folium map'].forEach((n,i)=>$('gal').innerHTML+=`<div class="c"><h3>${n}</h3><img src="${D.img[i]}" alt="${n}"></div>`);
+$('gal').onclick=e=>{if(e.target.src){$('big').src=e.target.src;document.querySelector('dialog').showModal()}};
+$('py').innerHTML=row(['Stage','Algorithm','Cost','Expanded','Path'],'th')+['before','after'].map(s=>K.map(k=>{const[p,c,n]=D.res[s][k];return row([s+' new flood',k,c,n,p.join(' → ')])}).join('')).join('');
+$('ts').innerHTML=D.tests.map(([a,b])=>`<div class="c">${b=='PASS'?'✅':'❌'} ${a}</div>`).join('');
+const S=[...document.querySelectorAll('section')];S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.t;b.onclick=()=>{S.forEach((x,j)=>{x.classList.toggle('on',i==j);nav.children[j].classList.toggle('on',i==j)});scrollTo(0,0)};nav.append(b)});nav.children[0].click();chain();draw();
+
+const NOTE=[['1. City graph','Problem formulation in code: junctions are states, roads are actions, and road lengths come from haversine().'],
+['2. Rule base','Forward chaining classifies every road. Backward chaining starts at a goal and checks each condition. A condition that cannot be proven counts as false.'],
+['3. Search algorithms','BFS uses a queue and DFS a stack. UCS and A* share one priority-queue function; the only difference is h(n).'],
+['4. Planner and run','plan_route() checks the names, builds the graph, runs all four and applies R4 if there is no route.']];
+NOTE.forEach(([a,b],i)=>$('code').innerHTML+=`<details class="c"><summary>${a}</summary><p>${b}</p><textarea rows="18" spellcheck="false" id="src${i}"></textarea></details>`);
+D.code.forEach((c,i)=>$('src'+i).value=c);
+let engine;
+$('py_run').onclick=async()=>{const T=$('term');T.textContent='Loading Python, the first run takes a moment…';try{
+if(!engine){if(!window.loadPyodide)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load Python. Check the internet connection.'));document.head.append(s)});engine=await loadPyodide()}
+let out='';engine.setStdout({batched:x=>out+=x+'\n'});const g=engine.toPy({});
+try{await engine.runPythonAsync(D.code.map((_,i)=>$('src'+i).value).join('\n'),{globals:g})}finally{g.destroy()}T.textContent=out}catch(e){T.textContent=e.message}};
+</script></body></html>
